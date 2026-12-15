@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split Meter — A day in the print shop · Fabroq</title>
+<meta name="description" content="Run six print shop tasks with a fictional assistant. Compare instant alerts, one digest and manual work to see what arrives on time and what it costs in invented units.">
+<meta property="og:title" content="Split Meter — A day in the print shop">
+<meta property="og:description" content="Six jobs. One paper deadline. How often should your assistant check in?">
+<meta property="og:image" content="preview.png">
+<meta property="og:image:alt" content="Three analog meters compare useful tasks, interruptions and remaining units at the end of the day.">
+<meta name="theme-color" content="#f5f2ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23133334'/%3E%3Cpath d='M5 21a11 11 0 0122 0' stroke='%23fff3d1' fill='none' stroke-width='3'/%3E%3Cpath d='M16 22l6-14' stroke='coral' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112e2d;--orange:#ff6a36;--line:#d7d6ca;--paper:#f5f3ec;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 "Helvetica Neue",Arial,sans-serif}
+main,header,footer{width:min(1040px,92%);margin:auto}
+header,.row,.strip,.controls,.brand,button{display:flex;align-items:center}
+header,.row,.strip,.controls{justify-content:space-between;gap:12px}
+header{height:64px;border-bottom:1px solid #c9ccc0}
+.brand{gap:9px;font-weight:800;font-size:19px;letter-spacing:-.7px}
+.brand svg{width:29px;height:29px}
+.tag,.kicker,th,time,.kind,.nums,.tiny{font:600 12px/1.3 var(--mono);letter-spacing:1px;text-transform:uppercase}
+.tag{font-size:11px;border-left:1px solid #bbc3b6;padding-left:12px;margin-left:4px}
+button{cursor:pointer;justify-content:center;gap:8px;border:none;font:inherit;color:inherit;background:none;padding:0;min-height:44px;touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1585db;outline-offset:3px}
+button svg{width:18px;height:18px}
+#help{font-size:14px;font-weight:600}
+#help:hover{text-decoration:underline}
+.intro{display:flex;align-items:center;gap:34px;padding:28px 0 25px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(54px,6vw,80px);font-weight:750;letter-spacing:-.047em;line-height:1;white-space:nowrap}
+h1 span{color:#e95924}
+.intro p{max-width:460px;color:#425653;line-height:1.4;font-size:17px;border-left:1px solid #bec7b9;padding-left:32px}
+.console{border-radius:23px;position:relative;padding:22px 32px 24px;background:linear-gradient(155deg,#28524e,#153c3a 42%,#0e302e);color:#fff6de;box-shadow:inset 0 2px 1px #ffffff42,0 5px #092220,0 12px 17px -8px #223c3890;border:1px solid #142e2d}
+.strip{padding:0 4px 16px}
+.kicker{display:flex;align-items:center;gap:9px;letter-spacing:1.6px}
+.light{width:9px;height:9px;border-radius:50%;background:#b8ff9e;box-shadow:0 0 8px #7aff8588,0 0 0 3px #0003}
+#clock{color:#ffdca1;margin-left:auto;font:600 18px var(--mono);letter-spacing:.6px}
+#replay{background:#ff7845;color:#201e15;font-weight:700;font-size:15px;border-radius:9px;padding:0 17px;box-shadow:0 3px #a73813,0 5px 6px #0004,inset 0 1px 1px #ffbc84;margin-left:9px}
+#replay:hover{background:#ff9462}
+#replay:active{transform:translateY(2px)}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.meter{text-align:center;min-width:0}
+.face{background:linear-gradient(174deg,#fffbdf,#f6e6be);border:5px solid #0b2524;box-shadow:inset 0 4px 8px #65462844,0 2px #ffffff33;border-radius:15px;position:relative;color:#1c322e;overflow:hidden}
+.face svg{width:100%;display:block}
+.needle{transform-origin:150px 126px;transition:transform .42s cubic-bezier(.24,.8,.25,1.2)}
+.value{position:absolute;bottom:2.8%;left:0;width:100%;font:bold clamp(24px,3.1vw,40px)/1 var(--mono);letter-spacing:-2px}
+.caption{margin-top:10px;font-size:16px;font-weight:600}
+.controls{margin-top:17px;padding-top:17px;border-top:1px solid #ffffff30}
+.switch{display:flex;background:#092523;border:1px solid #071e1b;border-radius:12px;padding:4px;box-shadow:0 1px #ffffff30;gap:2px}
+.switch button{padding:0 24px;font-size:15px;font-weight:600;border-radius:8px;color:#d7e6dd}
+.switch button:hover{background:#22423e}
+.switch [aria-pressed=true],.switch [aria-pressed=true]:hover{color:#112e2d;background:#fff5d9;box-shadow:0 2px 4px #0006}
+.slots{height:22px;width:82px;background:repeating-linear-gradient(110deg,transparent,transparent 4px,#0a2220 5px,#0a2220 8px,#ffffff1a 9px,transparent 10px)}
+#summary{font-size:16px;margin:24px 0;min-height:1.5em;display:flex;align-items:baseline;gap:10px}
+#summary:before{content:"";flex:none;width:9px;height:9px;border:2px solid #c54a1c;border-radius:50%}
+.lower{display:grid;grid-template-columns:1fr 1.14fr;gap:22px;align-items:start}
+.card{border:1px solid var(--line);background:#fffef8;border-radius:16px;padding:21px 23px 19px;box-shadow:0 3px 0 #15261d08;min-width:0}
+h2{font-size:23px;letter-spacing:-.8px;line-height:1.2}
+.sub{font-size:14px;color:#52625b;margin:7px 0 13px}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+th{color:#53635a;letter-spacing:.2px;font-size:11px}
+th,td{padding:10px 8px}
+td{font-size:17px;font-weight:600;border-top:1px solid #d9dbce}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-size:15px}
+tr.active{background:#d9eddf}
+tr.active td:first-child{box-shadow:inset 4px 0 #226452}
+.balance{margin-top:18px;padding-top:15px;border-top:1px dashed #b5bdae}
+.balance .row{font-size:14px}
+.bar{display:flex;gap:3px;margin:11px 0 9px}
+.bar i{height:19px;border-radius:2px;flex:1;background:#ced5c9}
+.bar i.manual,.m:before{background:#1e605a}
+.bar i.auto,.a:before{background:#ed6730}
+.keys{display:flex;gap:14px;font-size:13px;flex-wrap:wrap}
+.keys span:before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px}
+.l:before{background:#ced5c9}
+#receipt{list-style:none;padding:0;margin:0}
+li{display:grid;align-items:center;grid-template-columns:72px 1fr auto;gap:8px;padding:12px 0;border-top:1px solid #e1e1d6}
+time{font-size:12px;letter-spacing:0}
+.task{font-size:15px;font-weight:650;line-height:1.25}
+.note{display:block;font-size:13px;color:#53635a;font-weight:400;margin-top:4px}
+.missed .note{color:#aa3912}
+.nums{letter-spacing:0;text-align:right;font-size:14px}
+.kind{font-size:10px;letter-spacing:0;display:block;color:#4f635d;margin-top:4px}
+.current{box-shadow:inset 4px 0 #ee642f;padding-left:8px;background:#fff0d8}
+.pending{color:#62716c}
+#total{border-top:2px solid #213d36;padding-top:12px;font-size:15px}
+footer{font-size:14px;color:#506159;margin:26px auto 35px}
+a{color:#175c52;text-underline-offset:3px}
+dialog{border:none;border-radius:18px;background:#fffdf4;color:var(--ink);width:min(440px,90%);padding:25px}
+dialog::backdrop{background:#081c1acc}
+dialog p{margin:14px 0}
+dialog button{font-weight:bold;padding:0 14px;border-radius:8px;background:#193c38;color:white}
+.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+@media(max-width:850px){
+.lower{grid-template-columns:1fr}.slots{display:none}.console{padding:18px}.controls .kicker{font-size:11px;letter-spacing:1px}.switch button{padding:0 16px}.intro{gap:20px}.intro p{padding-left:18px;font-size:15px}.meters{gap:8px}
+}
+@media(max-width:650px){
+header{height:53px}.tag{font-size:10px}.intro{display:block;padding:20px 0 16px}.intro p{border:0;padding:0;margin-top:8px;font-size:15px}
+.console{border-radius:16px;padding:13px 11px 14px}.strip{gap:7px;padding:0 1px 15px}.strip .kicker{letter-spacing:.5px;font-size:10px;gap:6px}
+#clock{font-size:14px;letter-spacing:0}#replay{margin:0;font-size:13px;gap:5px;padding:0 11px}#replay svg{width:16px}
+.face{border-width:2px;border-radius:9px}.meters{gap:5px}.value{font-size:clamp(16px,5vw,27px);letter-spacing:-1px;bottom:0}
+.face svg{margin-bottom:6%}.caption{font-size:clamp(11px,3.1vw,15px);letter-spacing:-.25px;margin-top:7px}
+.controls{flex-direction:column;gap:8px;margin-top:13px;padding-top:12px}.switch{width:100%}.switch button{flex:1;padding:0 2px;font-size:14px}
+#summary{font-size:15px;margin:21px 2px 16px;gap:8px}.card{padding:17px 15px}h2{font-size:21px}
+th,td{padding:10px 5px}th{font-size:10px}td:first-child{font-size:14px}.keys{gap:10px;font-size:12px}
+li{grid-template-columns:61px 1fr auto;gap:5px}.nums{font-size:13px}time{font-size:11px}.task{font-size:14px}.note{font-size:12px}.lower{gap:16px}
+}
+@media(max-width:370px){.tag,.light{display:none}.card{padding:14px 10px}th,td{padding:9px 3px}#clock{font-size:12px}.keys{gap:7px}.strip .kicker{font-size:9px}.caption{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.needle{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#133a36" d="M1 27 11 5h6L7 27zm9 0L20 5h6L16 27z"/><path fill="#ec6028" d="M19 27 26 12h6l-7 15z"/></svg>Fabroq<span class="tag">Lab</span></div>
+<button id="help" aria-haspopup="dialog"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-9v2"/></svg>How it works</button>
+</header>
+<main>
+<div class="intro"><h1>Split Meter<span>.</span></h1><p>Six tasks, one day at the print shop. Change how often your assistant checks in and see what arrives on time.</p></div>
+<section class="console" aria-label="Day simulation">
+<div class="strip"><span class="kicker"><i class="light"></i><span id="status">Day complete</span></span><span id="clock"></span>
+<button id="replay"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v7h7M3 10a9 9 0 1 1 .7 6"/></svg><span>Replay day</span></button></div>
+<div class="meters"></div>
+<div class="controls"><div class="kicker" id="label">Background checks</div>
+<div class="switch" role="group" aria-labelledby="label">
+<button data-mode="instant" aria-pressed="false">Instant</button>
+<button data-mode="digest" aria-pressed="true">Digest</button>
+<button data-mode="off" aria-pressed="false">Off</button>
+</div><div class="slots" aria-hidden="true"></div></div>
+</section>
+<div id="summary" role="status" aria-atomic="true"></div>
+<div class="lower">
+<section class="card">
+<h2>Compare the day</h2><p class="sub">Same six tasks. Each day starts with 24 fictional units.</p>
+<table aria-label="Final totals for each setting">
+<thead><tr><th>Checks</th><th>Useful</th><th>Interruptions</th><th>Units left</th></tr></thead>
+<tbody></tbody></table>
+<div class="balance">
+<div class="row"><strong>Unit breakdown</strong><span id="spent"></span></div>
+<div class="bar" aria-hidden="true"></div>
+<div class="keys"><span class="m"></span><span class="a"></span><span class="l"></span></div>
+</div>
+</section>
+<section class="card">
+<div class="row"><h2>Task receipt</h2><span class="tiny" id="policy"></span></div>
+<p class="sub" id="rule"></p>
+<ol id="receipt"></ol>
+<div class="row" id="total"></div>
+</section>
+</div>
+</main>
+<footer>Inspired by <a href="https://claude.com/changelog/claude-duet-out-of-research-preview" rel="noreferrer">Claude Duet</a> and the question of when to interrupt. The shop, tasks and units are invented. No pricing or account data.</footer>
+<dialog aria-labelledby="guide"><div class="row"><h2 id="guide">How it works</h2><form method="dialog"><button>Close</button></form></div>
+<p>Your print shop has 24 units for the day. Three manual requests always run. Three other jobs depend on background checks.</p>
+<p><b>Instant</b> spends 4 units per update and interrupts you each time. <b>Digest</b> checks once at 2 PM for 6 units, split evenly across three items. <b>Off</b> skips them.</p>
+<p>A result is useful if it arrives by its deadline. The paper order closes at 10 AM. Everything else can wait until 5 PM. A late check still uses units.</p>
+<p>Switch settings to compare totals. Replay shows the balance as the day unfolds. The receipt lists tasks by arrival time.</p>
+</dialog>
+<script>
+'use strict'
+const $ = s => document.querySelector(s)
+const modes = {
+  instant:['Instant','Each background update arrives immediately for 4 units.','Three alerts catch every deadline, including the paper order.'],
+  digest:['Digest','One 6-unit check at 2 PM, divided across three updates.','One digest saves 6 units over instant checks, but the paper order misses its 10 AM cutoff.'],
+  off:['Off','Manual requests only. Background tasks cost zero.','No interruptions. You finish the three manual tasks, but miss all three updates.']
+}
+// Times are minutes after midnight. A zero manual cost marks an incoming update.
+const tasks = [
+  [480,'Sketch a poster',4,'Two layouts ready'],
+  [555,'Paper restock',0,'Order reminder before 10 AM',600],
+  [630,'Estimate ink',2,'Three cartridges needed'],
+  [660,'New cover art',0,'Revised cover ready'],
+  [810,'Pickup change',0,'Pickup moved to 4 PM'],
+  [990,'Prepare the invoice',3,'Draft ready to review']
+]
+const schedule = [465,...tasks.map(t=>t[0]),840,1020].sort((a,b)=>a-b)
+const end = schedule.length-1
+let mode='digest', step=end, timer
+const clock = t => (Math.floor(t/60)%12||12)+':'+String(t%60).padStart(2,'0')+(t<720?' AM':' PM')
+function calculate(policy,now=1020){
+  let manual=0,background=0,useful=0
+  const alerts=new Set()
+  const rows=tasks.map(([time,title,fee,result,due=1020])=>{
+    const deliver=fee||policy==='instant'?time:policy==='digest'?840:Infinity
+    const done=deliver<=now, missed=deliver>due
+    const cost=done?(fee|| (policy==='instant'?4:2)):0
+    if(fee) manual+=cost
+    else if(done){background+=cost;alerts.add(deliver)}
+    if(done&&!missed) useful++
+    let note=now<time?'Upcoming':deliver===Infinity?'Skipped · checks off':!done?'Waiting for 2 PM':''
+    if(done) note=(fee?'':clock(deliver)+' · ')+(missed?'Missed 10 AM cutoff':result)
+    return {time,title,fee,note,cost,done,missed,current:time===now||deliver===now}
+  })
+  return {rows,manual,background,values:[useful,alerts.size,24-manual-background]}
+}
+const gauges=[['Useful tasks',6],['Interruptions',3],['Units left',24]]
+function dial([label,max],index){
+  let ticks=''
+  for(let i=0;i<=24;i++){
+    const major=i%4===0
+    ticks+='<path transform="rotate('+(i*5-60)+' 150 126)" d="M150 9v'+(major?15:8)+'" stroke="#223932" stroke-width="'+(major?2.6:1.4)+'"/>'
+    if(major&&Number.isInteger(max*i/24)){
+      const a=(i*5-60)*Math.PI/180
+      ticks+='<text x="'+(150+88*Math.sin(a))+'" y="'+(132-88*Math.cos(a))+'" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="17" fill="#20342f">'+(max*i/24)+'</text>'
+    }
+  }
+  return '<div class="meter"><div class="face"><svg viewBox="0 0 300 182" aria-hidden="true">'+
+    '<path d="M40 63A127 127 0 0 1 260 63" fill="none" stroke="#876f45" stroke-width="1.5"/>'+
+    '<path d="M'+(index===2?'54 71A111 111 0 0 1 94.5 30':'205.5 30A111 111 0 0 1 246 71')+'" fill="none" stroke="'+(index===0?'#24816b':'#f47543')+'" stroke-width="10"/>'+
+    ticks+'<path class="needle" d="M149 12h2l2 114h-6z" fill="#e64416"/>'+
+    '<circle cx="150" cy="126" r="11" fill="#132e2a"/><circle cx="150" cy="126" r="5" fill="#798076"/>'+
+    '</svg><div class="value"></div></div><div class="caption">'+label+'</div></div>'
+}
+$('.meters').innerHTML=gauges.map(dial).join('')
+$('tbody').innerHTML=Object.keys(modes).map(k=>'<tr id="'+k+'"><td>'+modes[k][0]+'</td>'+calculate(k).values.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')
+function render(){
+  const now=schedule[step],finished=step===end
+  const {rows,manual,background,values}=calculate(mode,now)
+  document.querySelectorAll('.meter').forEach((el,i)=>{
+    el.querySelector('.needle').style.transform='rotate('+(values[i]/gauges[i][1]*120-60)+'deg)'
+    el.querySelector('.value').textContent=values[i]
+  })
+  for(const button of document.querySelectorAll('[data-mode]')){
+    const active=button.dataset.mode===mode
+    button.setAttribute('aria-pressed',active)
+    const row=$('#'+button.dataset.mode)
+    row.classList.toggle('active',active)
+    row.setAttribute('aria-current',active)
+  }
+  $('#clock').textContent=clock(now)
+  $('#status').textContent=finished?'Day complete':'In progress'
+  $('#replay span').textContent=finished?'Replay day':'Skip to end'
+  const [label,rule,summary]=modes[mode]
+  const task=rows.find(r=>r.time===now)
+  const event=task?task.title+' — '+task.note:now===840?'Digest delivered. Two updates in time, one too late.':'Shop opens with 24 units.'
+  $('#summary').textContent=finished?summary:clock(now)+' · '+event
+  $('#rule').textContent=rule
+  $('#policy').textContent=label
+  $('#spent').textContent=(manual+background)+' of 24 spent'
+  $('.bar').innerHTML=Array.from({length:24},(_,i)=>'<i class="'+(i<manual?'manual':i<manual+background?'auto':'')+'"></i>').join('')
+  $('.m').textContent=manual+' manual'
+  $('.a').textContent=background+' background'
+  $('.l').textContent=values[2]+' left'
+  $('#receipt').innerHTML=rows.map(r=>'<li class="'+(r.current?'current ':'')+(r.missed&&(r.done||mode==="off"&&r.time<=now)?'missed':r.done?'':'pending')+'"><time>'+clock(r.time)+'</time><div class="task">'+r.title+'<span class="note">'+r.note+'</span></div><div class="nums">'+(r.cost?'−'+r.cost:'0')+'<span class="kind">'+(r.fee?'Manual':'Background')+'</span></div></li>').join('')
+  $('#total').innerHTML='<b>'+values[0]+' of 6 useful</b><strong>'+values[2]+' units left</strong>'
+}
+function finish(){
+  clearInterval(timer)
+  step=end
+  render()
+}
+for(const button of document.querySelectorAll('[data-mode]')){
+  button.onclick=()=>{mode=button.dataset.mode;finish()}
+}
+$('#help').onclick=()=>$('dialog').showModal()
+$('#replay').onclick=()=>{
+  if(step!==end) return finish()
+  step=0
+  render()
+  timer=setInterval(()=>{
+    step++
+    if(schedule[step]===840&&mode!=='digest')step++
+    if(step===end) return finish()
+    render()
+  },1300)
+}
+render()
+</script>
+</body>
+</html>
