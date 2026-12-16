@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Split Meter — A day in the print shop · Fabroq</title>
+<title>Split Meter · Can the paper order wait? · Fabroq</title>
 <meta name="description" content="Run six print shop tasks with a fictional assistant. Compare instant alerts, one digest and manual work to see what arrives on time and what it costs in invented units.">
-<meta property="og:title" content="Split Meter — A day in the print shop">
+<meta property="og:title" content="Split Meter · Can the paper order wait?">
 <meta property="og:description" content="Six jobs. One paper deadline. How often should your assistant check in?">
 <meta property="og:image" content="preview.png">
 <meta property="og:image:alt" content="Three analog meters compare useful tasks, interruptions and remaining units at the end of the day.">
@@ -111,6 +111,20 @@ li{grid-template-columns:61px 1fr auto;gap:5px}.nums{font-size:13px}time{font-si
 }
 @media(max-width:370px){.tag,.light{display:none}.card{padding:14px 10px}th,td{padding:9px 3px}#clock{font-size:12px}.keys{gap:7px}.strip .kicker{font-size:9px}.caption{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.needle{transition:none}}
+.job{display:flex;align-items:center;gap:18px}
+.job svg{width:84px;flex:none;transform:rotate(-5deg)}
+.job strong{display:block;font:700 16px/1.4 var(--mono);color:#95391a}
+.job p{border:none;margin:4px 0 0;padding:0;max-width:38ch}
+#slip{width:94%;margin:4px auto 0;padding:14px 4%;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fffdf6;border:1px solid #ded7be;border-bottom:2px dashed #c2b99e;font:700 16px var(--mono)}
+#arrival{border:2px solid;padding:5px 8px;text-transform:uppercase;color:#44514b;transform:rotate(-2deg);text-align:center}
+#arrival[data-state=late]{color:#a53913}#arrival[data-state=ok]{color:#036149}
+@media(max-width:850px){.job svg{width:60px}.job{gap:12px}.job strong{font-size:14px}}
+@media(max-width:650px){
+.intro{padding:14px 0}.intro h1{font-size:44px}.job{margin-top:12px;gap:10px}.job p{font-size:15px}
+.job svg{width:52px}#slip{font-size:13px;padding:10px 3%}#arrival{padding:4px 6px}
+.switch button:nth-child(2){flex:1.45}#summary{margin-top:14px}
+}
+@media(max-width:370px){.job strong{font-size:12px}.job p{font-size:14px}#slip{font-size:12px}.switch button{font-size:13px}}
 </style>
 </head>
 <body>
@@ -119,18 +133,26 @@ li{grid-template-columns:61px 1fr auto;gap:5px}.nums{font-size:13px}time{font-si
 <button id="help" aria-haspopup="dialog"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-9v2"/></svg>How it works</button>
 </header>
 <main>
-<div class="intro"><h1>Split Meter<span>.</span></h1><p>Six tasks, one day at the print shop. Change how often your assistant checks in and see what arrives on time.</p></div>
+<div class="intro"><h1>Split Meter<span>.</span></h1><div class="job">
+<svg aria-hidden="true" viewBox="0 0 88 80" fill="#fffef1" stroke="#112e2d" stroke-width="3" stroke-linejoin="round">
+<path d="M19 32V4H67V32M6 26H81V61H6Z" fill="#ff8951"/><path d="M19 26V4H67V26M13 50H74V60H13Z"/>
+<circle cx="68" cy="36" r="3" fill="#112e2d"/>
+<path d="M20 55H67L59 76H12Z"/><path d="M27 62h29m-32 6h21M26 12h34M26 18h16"/>
+</svg>
+<div><strong>Paper order · due by 10 AM</strong><p>The reminder comes in at 9:15. Can you catch it without three interruptions?</p></div>
+</div></div>
 <section class="console" aria-label="Day simulation">
 <div class="strip"><span class="kicker"><i class="light"></i><span id="status">Day complete</span></span><span id="clock"></span>
 <button id="replay"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v7h7M3 10a9 9 0 1 1 .7 6"/></svg><span>Replay day</span></button></div>
 <div class="meters"></div>
-<div class="controls"><div class="kicker" id="label">Background checks</div>
+<div class="controls"><div class="kicker" id="label">When should I interrupt?</div>
 <div class="switch" role="group" aria-labelledby="label">
 <button data-mode="instant" aria-pressed="false">Instant</button>
-<button data-mode="digest" aria-pressed="true">Digest</button>
+<button data-mode="digest" aria-pressed="true">2 PM digest</button>
 <button data-mode="off" aria-pressed="false">Off</button>
 </div><div class="slots" aria-hidden="true"></div></div>
 </section>
+<div id="slip"><span>Paper reminder</span><strong id="arrival"></strong></div>
 <div id="summary" role="status" aria-atomic="true"></div>
 <div class="lower">
 <section class="card">
@@ -237,6 +259,10 @@ function render(){
   const task=rows.find(r=>r.time===now)
   const event=task?task.title+' — '+task.note:now===840?'Digest delivered. Two updates in time, one too late.':'Shop opens with 24 units.'
   $('#summary').textContent=finished?summary:clock(now)+' · '+event
+  const paper=rows[1]
+  const stamp=$('#arrival')
+  stamp.textContent=paper.done?(paper.missed?'2 PM · Too late':'9:15 AM · In time'):paper.note
+  stamp.dataset.state=paper.done?(paper.missed?'late':'ok'):'waiting'
   $('#rule').textContent=rule
   $('#policy').textContent=label
   $('#spent').textContent=(manual+background)+' of 24 spent'
