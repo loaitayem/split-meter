@@ -21,3 +21,5 @@ The afternoon digest catches a new design and a pickup change. It arrives too la
 [Claude Duet’s launch](https://claude.com/changelog/claude-duet-out-of-research-preview) got me thinking about the cost of checking for work between requests. [Anthropic’s guide](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet) describes how Duet actually handles background work and plan limits.
 
 I made up the shop, modes, deadlines and units for this independent experiment. They do not predict Claude usage or prices. No accounts or connected apps are needed. The simulation runs locally in the browser. To run it offline, download the repository, unzip it and open `index.html`.
+
+© 2026 FABROQ LLC. All rights reserved. [Terms of use](https://loaitayem.github.io/fabroq-free-tools/terms/)
